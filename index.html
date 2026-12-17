@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try interactive demos of temporal video question answering and streaming narration for EgoWeave.">
+<title>EgoWeave | Interactive Demo</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav aria-label="Project"><a class="brand" href="#top">Ego<span>Weave</span></a><div><a href="#temporal-qa">Temporal QA</a><a href="#narration">Streaming Narration</a></div></nav>
+    <div id="top" class="intro">
+      <h1>Understanding activities as they unfold.</h1>
+      <p>Explore EgoWeave’s two streaming video evaluation tasks. These interactive examples use original illustrative footage.</p>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+<div id="temporal-qa" style="scroll-margin-top:90px">
+  <div class="benchmark-intro">
+    <div class="eyebrow">Temporal QA</div>
+    <h2>What happened? What is happening? What comes next?</h2>
+    <p>The video pauses at the question point. Answer from the observed sequence or continue to see what happens next.</p>
+  </div>
+  <div class="benchbox">
+    <div class="tabs" role="tablist" aria-label="Temporal family">
+      <button id="qa-past" type="button" role="tab" aria-controls="qa-panel" aria-selected="true" class="active" data-qa-family="past">Past</button>
+      <button id="qa-present" type="button" role="tab" aria-controls="qa-panel" aria-selected="false" tabindex="-1" data-qa-family="present">Present</button>
+      <button id="qa-future" type="button" role="tab" aria-controls="qa-panel" aria-selected="false" tabindex="-1" data-qa-family="future">Future</button>
+    </div>
+    <div id="qa-panel" role="tabpanel" aria-labelledby="qa-past">
+      <div class="qa-example"><label for="qa-example">Example</label><select id="qa-example"></select></div>
+      <div class="casegrid">
+        <div class="casevisual">
+          <div class="qa-evidence"><strong>Illustrative video</strong><span id="qa-query"></span></div>
+          <video id="qa-video" controls playsinline muted preload="metadata" aria-label="Illustrative QA video"></video>
+          <div class="qa-video-actions">
+            <button id="qa-resume" type="button" hidden>Continue video</button>
+            <button id="qa-replay" type="button">Play from start</button>
+          </div>
+          <p id="qa-status" role="status"></p>
+        </div>
+        <div class="caseinfo">
+          <span class="badge" id="qa-case-type"></span>
+          <p id="qa-waiting">Watch the video. The question appears when it pauses.</p>
+          <div id="qa-answer-panel" hidden>
+            <h3 id="qa-question"></h3>
+            <div id="qa-options" role="group" aria-labelledby="qa-question"></div>
+            <button class="btn primary" type="button" id="qa-check" disabled>Check answer</button>
+            <p id="qa-feedback" role="status" hidden></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="narration">
+  <div class="benchmark-intro">
+    <div class="eyebrow">Streaming narration</div>
+    <h2>Follow the activity in real time.</h2>
+    <p>Reference actions appear as the video reaches them.</p>
+  </div>
+  <div id="narration-cases" class="narration-cases" role="group" aria-label="Choose a narration demo">
+    <button type="button" data-narration-demo="tea" aria-pressed="true">Prepare a cup of tea <span>0:19</span></button>
+    <button type="button" data-narration-demo="tools" aria-pressed="false">Sort tools into a tray <span>0:18</span></button>
+  </div>
+  <div class="casegrid">
+    <div class="casevisual narration">
+      <h3 id="narration-title" class="narration-title">Prepare a cup of tea</h3>
+      <p id="narration-meta" class="narration-meta">Illustrative video</p>
+      <video id="narration-video" controls muted playsinline preload="metadata" aria-label="Illustrative narration video"></video>
+    </div>
+    <div class="narration-transcript">
+      <h3 class="narration-title">Reference timeline</h3>
+      <p id="narration-empty">Reference actions appear as the video plays.</p>
+      <ul id="events" class="events" aria-label="Reference event timeline"></ul>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span>EgoWeave</span><a href="https://docs.ego-exo4d-data.org/getting-started/">Ego-Exo4D dataset access</a></div></footer>
+<script src="cases.js"></script><script src="qa.js"></script><script src="narration.js"></script>
+</body>
+</html>
