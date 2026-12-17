@@ -7,8 +7,12 @@
   const tabs = Array.from(document.querySelectorAll('[data-qa-family]'));
   const example = byId('qa-example');
   const video = byId('qa-video');
-  const resume = byId('qa-resume');
+  const play = byId('qa-play');
   const replay = byId('qa-replay');
+  const seek = byId('qa-seek');
+  const seekTrack = byId('qa-seek-track');
+  const clock = byId('qa-clock');
+  const fullscreen = byId('qa-fullscreen');
   const choices = byId('qa-options');
   const check = byId('qa-check');
   const feedback = byId('qa-feedback');
@@ -25,6 +29,23 @@
 
   function mediaUrl(path) {
     return path.startsWith('https://') ? path : assetPrefix + path;
+  }
+
+  function timecode(seconds) {
+    const tenths = Math.round(Math.max(0, seconds) * 10);
+    return `${Math.floor(tenths / 600)}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
+  }
+
+  function syncTimeline(position = video.currentTime) {
+    const duration = Number.isFinite(video.duration) ? video.duration : sample.duration;
+    const elapsed = Math.min(position, duration);
+    seek.max = String(duration);
+    seek.value = String(elapsed);
+    seek.disabled = video.readyState === 0 || Boolean(video.error);
+    seek.setAttribute('aria-valuetext', `${timecode(elapsed)} of ${timecode(duration)}`);
+    clock.textContent = `${timecode(elapsed)} / ${timecode(duration)}`;
+    seekTrack.style.setProperty('--played', `${100 * elapsed / duration}%`);
+    seekTrack.style.setProperty('--question-position', `${100 * sample.query / duration}%`);
   }
 
   function updateAnswers() {
@@ -51,9 +72,10 @@
   }
 
   function updateControls() {
-    resume.hidden = !reached || !video.paused || video.ended || Boolean(video.error);
+    syncTimeline();
+    play.textContent = !video.paused ? 'Pause' : video.ended ? 'Play again' : reached ? 'Continue video' : 'Play video';
     if (video.error) {
-      status.textContent = 'Video could not load. Choose another example or replay to try again.';
+      status.textContent = 'Video could not load. Restart to try again.';
     } else if (video.ended) {
       status.textContent = 'Video complete. Replay to return to the question point.';
     } else if (!video.paused) {
@@ -71,10 +93,11 @@
   }
 
   function stopAtQuestion(time) {
-    if (reached || video.seeking || time < sample.query) return;
+    if (reached || video.seeking || time + 0.001 < sample.query) return;
     reached = true;
     video.pause();
-    if (video.currentTime !== sample.query) video.currentTime = sample.query;
+    // Keep the paused frame on a normal crossing. Only rewind seeks or large overshoots.
+    if (video.currentTime - sample.query > 0.08) video.currentTime = sample.query;
     stopWatchingFrames();
     waiting.hidden = true;
     panel.hidden = false;
@@ -107,7 +130,7 @@
     byId('qa-case-type').textContent = `${sample.type} · ${sample.activity}`;
     byId('qa-query').textContent = `Question at ${sample.query.toFixed(2)} s`;
     byId('qa-question').textContent = sample.question;
-    video.setAttribute('aria-label', `Illustrative video: ${sample.activity}`);
+    video.setAttribute('aria-label', `${video.dataset.label || 'First-person video'}: ${sample.activity}`);
     if (sample.poster) video.poster = mediaUrl(sample.poster);
     else video.removeAttribute('poster');
     video.src = mediaUrl(sample.video);
@@ -147,7 +170,7 @@
     });
     byId('qa-panel').setAttribute('aria-labelledby', tab.id);
     const familyCases = cases.filter(item => item.family === tab.dataset.qaFamily);
-    example.replaceChildren(...familyCases.map(item => new Option(`${item.type} · ${item.activity}`, item.id)));
+    example.replaceChildren(...familyCases.map(item => new Option(`${item.type} · ${item.activity} · ${item.duration.toFixed(1)} s`, item.id)));
     showCase(example.value);
   }
 
@@ -157,7 +180,7 @@
       await video.play();
     } catch (error) {
       if (run === clipRun && error.name !== 'AbortError') {
-        status.textContent = 'Playback could not start. Try the video’s play control.';
+        status.textContent = 'Playback could not start. Restart to try again.';
       }
     }
   }
@@ -179,18 +202,57 @@
     updateAnswers();
     if (!checked) choices.firstElementChild.focus();
   });
-  resume.addEventListener('click', playVideo);
-  replay.addEventListener('click', () => {
-    showCase(example.value);
+  function restartVideo() {
+    if (video.error) {
+      showCase(example.value);
+    } else {
+      video.pause();
+      video.currentTime = 0;
+      resetQuestion();
+      updateControls();
+    }
     playVideo();
+  }
+
+  function togglePlayback() {
+    if (!video.paused) video.pause();
+    else if (video.ended) restartVideo();
+    else playVideo();
+  }
+
+  play.addEventListener('click', togglePlayback);
+  video.addEventListener('click', togglePlayback);
+  replay.addEventListener('click', restartVideo);
+  seek.addEventListener('input', () => {
+    const requested = Number(seek.value);
+    video.currentTime = reached ? requested : Math.min(requested, sample.query);
+    syncTimeline();
+  });
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await byId('qa-player').requestFullscreen();
+    } catch {
+      status.textContent = 'Fullscreen is unavailable in this viewer.';
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
   });
   video.addEventListener('play', () => { updateControls(); watchFrame(); });
   video.addEventListener('pause', () => {
     if (video.paused) stopWatchingFrames();
     updateControls();
   });
-  video.addEventListener('timeupdate', () => stopAtQuestion(video.currentTime));
-  video.addEventListener('seeked', () => stopAtQuestion(video.currentTime));
+  function syncPosition() {
+    stopAtQuestion(video.currentTime);
+    syncTimeline();
+  }
+
+  video.addEventListener('loadedmetadata', updateControls);
+  video.addEventListener('timeupdate', syncPosition);
+  video.addEventListener('seeked', syncPosition);
   video.addEventListener('ended', updateControls);
   video.addEventListener('error', updateControls);
   showFamily(tabs[0]);

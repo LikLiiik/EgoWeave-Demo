@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Try interactive demos of temporal video question answering and streaming narration for EgoWeave.">
 <title>EgoWeave | Interactive Demo</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <header class="hero">
@@ -33,12 +33,18 @@
     <div id="qa-panel" role="tabpanel" aria-labelledby="qa-past">
       <div class="qa-example"><label for="qa-example">Example</label><select id="qa-example"></select></div>
       <div class="casegrid">
-        <div class="casevisual">
+        <div class="casevisual" id="qa-player">
           <div class="qa-evidence"><strong>Illustrative video</strong><span id="qa-query"></span></div>
-          <video id="qa-video" controls playsinline muted preload="metadata" aria-label="Illustrative QA video"></video>
+          <video id="qa-video" playsinline muted preload="metadata" data-label="Illustrative video" aria-label="QA video"></video>
+          <div id="qa-seek-track" class="qa-seek-track">
+            <input id="qa-seek" type="range" min="0" max="1" value="0" step="any" aria-label="Video progress" disabled>
+            <span class="qa-query-marker" title="Question point" aria-hidden="true"></span>
+          </div>
           <div class="qa-video-actions">
-            <button id="qa-resume" type="button" hidden>Continue video</button>
-            <button id="qa-replay" type="button">Play from start</button>
+            <button id="qa-play" type="button">Play video</button>
+            <button id="qa-replay" type="button">Restart</button>
+            <span id="qa-clock" aria-live="off">0:00.0</span>
+            <button id="qa-fullscreen" type="button" hidden>Fullscreen</button>
           </div>
           <p id="qa-status" role="status"></p>
         </div>
@@ -82,6 +88,6 @@
 </section>
 </main>
 <footer><div class="wrap"><span>EgoWeave</span><a href="https://docs.ego-exo4d-data.org/getting-started/">Ego-Exo4D dataset access</a></div></footer>
-<script src="cases.js"></script><script src="qa.js"></script><script src="narration.js"></script>
+<script src="cases.js?v=2"></script><script src="qa.js?v=4"></script><script src="narration.js"></script>
 </body>
 </html>

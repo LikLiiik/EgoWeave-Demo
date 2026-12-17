@@ -14,7 +14,8 @@ window.EGOWEAVE_QA_CASES = [
       "The kettle.",
       "The tray."
     ],
-    "answer": 1
+    "answer": 1,
+    "duration": 19
   },
   {
     "id": 2,
@@ -31,7 +32,8 @@ window.EGOWEAVE_QA_CASES = [
       "The screwdriver.",
       "The pliers."
     ],
-    "answer": 0
+    "answer": 0,
+    "duration": 18
   },
   {
     "id": 3,
@@ -48,7 +50,8 @@ window.EGOWEAVE_QA_CASES = [
       "Water is pouring into the cup.",
       "The kettle is returning to its starting position."
     ],
-    "answer": 2
+    "answer": 2,
+    "duration": 19
   },
   {
     "id": 4,
@@ -65,7 +68,8 @@ window.EGOWEAVE_QA_CASES = [
       "Only the screwdriver.",
       "The wrench and hex key."
     ],
-    "answer": 3
+    "answer": 3,
+    "duration": 18
   },
   {
     "id": 5,
@@ -82,7 +86,8 @@ window.EGOWEAVE_QA_CASES = [
       "The tray.",
       "The cup."
     ],
-    "answer": 1
+    "answer": 1,
+    "duration": 19
   },
   {
     "id": 6,
@@ -99,7 +104,8 @@ window.EGOWEAVE_QA_CASES = [
       "The screwdriver.",
       "The pliers."
     ],
-    "answer": 2
+    "answer": 2,
+    "duration": 18
   }
 ];
 
