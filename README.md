@@ -1,6 +1,6 @@
 # EgoWeave Demo
 
-[Open the full project page](https://likliiik.github.io/EgoWeave-Demo/) · [Open the same page on Sites](https://egoweave-research-preview.rosy-wand-7161.chatgpt.site/)
+[Open the full project page](https://likliiik.github.io/EgoWeave-Demo/)
 
 Explore synchronized multiview observations, temporal video question answering, streaming narration, and the ARISE method. The QA player pauses at each question and can resume from the same position.
 
