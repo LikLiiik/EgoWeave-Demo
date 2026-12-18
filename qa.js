@@ -13,6 +13,7 @@
   const seekTrack = byId('qa-seek-track');
   const clock = byId('qa-clock');
   const fullscreen = byId('qa-fullscreen');
+  const bufferClips = video.hasAttribute('data-buffer-clips') && /^https?:$/.test(location.protocol);
   const choices = byId('qa-options');
   const check = byId('qa-check');
   const feedback = byId('qa-feedback');
@@ -26,6 +27,10 @@
   let checked = false;
   let frameRequest;
   let clipRun = 0;
+  let clipRequest;
+  let clipObjectUrl;
+  let loadingClip = false;
+  let loadFailed = false;
 
   function mediaUrl(path) {
     return path.startsWith('https://') ? path : assetPrefix + path;
@@ -73,8 +78,12 @@
 
   function updateControls() {
     syncTimeline();
+    play.disabled = loadingClip || loadFailed || Boolean(video.error);
+    replay.disabled = loadingClip;
     play.textContent = !video.paused ? 'Pause' : video.ended ? 'Play again' : reached ? 'Continue video' : 'Play video';
-    if (video.error) {
+    if (loadingClip) {
+      status.textContent = 'Loading the video for playback and seeking…';
+    } else if (loadFailed || video.error) {
       status.textContent = 'Video could not load. Restart to try again.';
     } else if (video.ended) {
       status.textContent = 'Video complete. Replay to return to the question point.';
@@ -123,6 +132,43 @@
     updateAnswers();
   }
 
+  async function loadClip(src) {
+    clipRequest?.abort();
+    loadFailed = false;
+    if (!bufferClips) {
+      video.src = src;
+      video.load();
+      return;
+    }
+
+    loadingClip = true;
+    video.removeAttribute('src');
+    video.load();
+    if (clipObjectUrl) URL.revokeObjectURL(clipObjectUrl);
+    clipObjectUrl = undefined;
+
+    const request = new AbortController();
+    clipRequest = request;
+    try {
+      // A complete local blob makes the clip seekable even when hosting omits byte ranges.
+      const response = await fetch(src, { signal: request.signal });
+      if (!response.ok) throw new Error(`Video request returned ${response.status}`);
+      const blob = await response.blob();
+      if (clipRequest !== request) return;
+      clipObjectUrl = URL.createObjectURL(blob);
+      video.src = clipObjectUrl;
+      video.load();
+    } catch (error) {
+      if (clipRequest === request && error.name !== 'AbortError') loadFailed = true;
+    } finally {
+      if (clipRequest === request) {
+        clipRequest = undefined;
+        loadingClip = false;
+        updateControls();
+      }
+    }
+  }
+
   function showCase(id) {
     clipRun++;
     video.pause();
@@ -133,9 +179,6 @@
     video.setAttribute('aria-label', `${video.dataset.label || 'First-person video'}: ${sample.activity}`);
     if (sample.poster) video.poster = mediaUrl(sample.poster);
     else video.removeAttribute('poster');
-    video.src = mediaUrl(sample.video);
-    video.load();
-
     choices.replaceChildren(...sample.options.map((option, index) => {
       const button = document.createElement('button');
       const letter = document.createElement('strong');
@@ -158,6 +201,7 @@
       byId('qa-predictions').replaceChildren(...cards);
     }
     resetQuestion();
+    loadClip(mediaUrl(sample.video));
     updateControls();
   }
 
@@ -203,8 +247,9 @@
     if (!checked) choices.firstElementChild.focus();
   });
   function restartVideo() {
-    if (video.error) {
+    if (video.error || loadFailed) {
       showCase(example.value);
+      return;
     } else {
       video.pause();
       video.currentTime = 0;

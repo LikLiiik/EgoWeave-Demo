@@ -40,8 +40,8 @@
     empty.hidden = false;
     document.getElementById('narration-title').textContent = take.title;
     const finalAnnotation = timestamp(take.events.at(-1)[0]);
-    document.getElementById('narration-meta').textContent = `Illustrative clip · ${take.events.length} reference actions through ${finalAnnotation}`;
-    video.setAttribute('aria-label', `Illustrative video: ${take.title}`);
+    document.getElementById('narration-meta').textContent = `Full take · Ego RGB · ${take.events.length} reference actions through ${finalAnnotation}`;
+    video.setAttribute('aria-label', `Full first-person video: ${take.title}`);
     video.poster = `${prefix}assets/multimodal/${take.id}-ego.jpg`;
     video.src = `${prefix}assets/multimodal/${take.id}-ego.mp4`;
     video.load();
